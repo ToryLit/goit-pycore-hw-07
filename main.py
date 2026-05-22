@@ -1,13 +1,19 @@
 from models import AddressBook
-from handlers import (
+from handlers.utils import parse_input
+from handlers.contact_handlers import (
     add_contact,
     change_contact,
-    parse_input,
     show_phone,
     show_all,
     delete_contact,
     remove_phone
 )
+from handlers.birthday_handlers import (
+    add_birthday,
+    show_birthday,
+    birthdays
+)
+
 from colorama import Fore
 
 
@@ -26,7 +32,7 @@ def main():
         elif command == "add":
             result = add_contact(args, book)
         elif command == "delete":
-            print(delete_contact(args, book))
+            result = delete_contact(args, book)
         elif command == "remove-phone":
             result = remove_phone(args, book)
         elif command == "change":
@@ -35,6 +41,12 @@ def main():
             result = show_phone(args, book)
         elif command == "all":
             result = show_all(book)
+        elif command == "add-birthday":
+            result = add_birthday(args, book)
+        elif command == "show-birthday":
+            result = show_birthday(args, book)
+        elif command == "birthdays":
+            result = birthdays(book)
         else:
             result = "Error: Invalid command."
 

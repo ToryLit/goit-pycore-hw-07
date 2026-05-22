@@ -1,27 +1,5 @@
-import functools
+from decorators.errors import input_error
 from models import AddressBook, Record
-
-
-def parse_input(user_input):
-    cmd, *args = user_input.split()
-    cmd = cmd.strip().lower()
-    return cmd, *args
-
-
-def input_error(func):
-    @functools.wraps(func)
-    def inner(*args, **kwargs):
-        try:
-            return func(*args, **kwargs)
-        except ValueError:
-            return "Error: Enter name and phone please."
-        except KeyError:
-            return "Error: Contact hasnt been found."
-        except IndexError:
-            return "Error: Enter user name."
-
-    return inner
-
 
 def handle_existing_contact(record, new_phone):
     print(f"Contact {record.name.value} already exists. Current details: {record}")
@@ -33,7 +11,10 @@ def handle_existing_contact(record, new_phone):
     )
 
     if choice in ["a", "add"]:
-        return record.add_phone(new_phone), f"New phone {new_phone} added."
+        if record.find_phone(new_phone):
+            return None, "This phone already exists."
+        record.add_phone(new_phone)
+        return None, f"New phone {new_phone} added."
 
     if choice in ["c", "change"]:
         if len(record.phones) == 1:
@@ -65,7 +46,7 @@ def add_contact(args, book: AddressBook):
             _, message = handle_existing_contact(record, phone)
             return message
         except ValueError as e:
-            return str(e)
+            return f"Error: {e}"
 
     new_record = Record(name)
     try:
@@ -73,7 +54,7 @@ def add_contact(args, book: AddressBook):
         book.add_record(new_record)
         return "Contact added."
     except ValueError as e:
-        return str(e)
+        return f"Error: {e}"
 
 
 @input_error
@@ -99,12 +80,13 @@ def show_phone(args, book: AddressBook):
     record = book.find(name)
 
     if record:
-        return str(record)
+        phones = '; '.join(p.value for p in record.phones)
+        return f"{name}: {phones}"
     else:
         raise KeyError
 
 
-
+@input_error
 def show_all(book: AddressBook):
     if not book.data:
         return "Contact list is empty."
@@ -129,8 +111,12 @@ def delete_contact(args, book: AddressBook):
 def remove_phone(args, book: AddressBook):
     name, phone = args
     record = book.find(name)
+    if not record:
+        raise KeyError
+    
     if record.find_phone(phone):
         record.remove_phone(phone)
         return f"Phone {phone} removed from {name}."
     else:
-        raise KeyError
+        return f"Error: Phone {phone} not found."
+    

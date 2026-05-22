@@ -1,25 +1,11 @@
-from collections import UserDict
+from .fields import Name, Phone, Birthday
 
-class Field:
-    def __init__(self, value):
-        self.value = value
-
-    def __str__(self):
-        return str(self.value)
-
-class Name(Field):
-    pass
-
-class Phone(Field):
-    def __init__(self, value):
-        if not (value.isdigit() and len(value) == 10):
-            raise ValueError("Phone number must contain exactly 10 digits.")
-        super().__init__(value)
 
 class Record:
     def __init__(self, name):
         self.name = Name(name)
         self.phones = []
+        self.birthday = None
 
     def add_phone(self, phone_number):
         self.phones.append(Phone(phone_number))
@@ -43,16 +29,12 @@ class Record:
                 return phone
         return None
 
+    def add_birthday(self, birthday_value):
+        self.birthday = Birthday(birthday_value)
+
     def __str__(self):
-        return f"Contact name: {self.name.value}, phones: {'; '.join(p.value for p in self.phones)}"
-    
-class AddressBook(UserDict):
-    def add_record(self, record):
-        self.data[record.name.value] = record
-
-    def find(self, name):
-        return self.data.get(name)
-
-    def delete(self, name):
-        if name in self.data:
-            del self.data[name]
+        birthday_str = (
+            self.birthday.value.strftime("%d.%m.%Y") if self.birthday else "N/A"
+        )
+        phones_str = "; ".join(p.value for p in self.phones)
+        return f"Contact name: {self.name.value}, phones: {phones_str}, birthday: {birthday_str}"
